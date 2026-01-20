@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 40px 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            color: #1a1a2e;
+            font-weight: 700;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #0f3460;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(15, 52, 96, 0.1);
+        }
+
+        input:disabled {
+            background: #f0f0f0;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .email-display {
+            background: #e8f4fd;
+            border: 2px solid #b8d4e8;
+            color: #1a1a2e;
+            font-weight: 500;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(15, 52, 96, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-logout {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            margin-top: 20px;
+        }
+
+        .btn-logout:hover {
+            box-shadow: 0 10px 20px rgba(220, 53, 69, 0.3);
+        }
+
+        .message {
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .user-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 24px;
+            border: 1px solid #e9ecef;
+        }
+
+        .user-info p {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .user-info strong {
+            font-size: 16px;
+            color: #1a1a2e;
+        }
+
+        .divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 24px 0;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 32px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Tela de Login -->
+        <div id="loginScreen" class="card">
+            <div class="logo">
+                <h1>🔐 Login</h1>
+                <p>Entre com suas credenciais</p>
+            </div>
+
+            <div id="loginMessage" class="message"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" name="email" placeholder="seu@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" name="password" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" id="loginBtn">
+                    Entrar
+                </button>
+            </form>
+        </div>
+
+        <!-- Tela de Configuração -->
+        <div id="configScreen" class="card hidden">
+            <div class="logo">
+                <h1>⚙️ Configurações</h1>
+                <p>Configure seu produto</p>
+            </div>
+
+            <div id="configMessage" class="message"></div>
+
+            <div class="user-info">
+                <p>Logado como:</p>
+                <strong id="userEmailDisplay"></strong>
+            </div>
+
+            <form id="configForm">
+                <div class="form-group">
+                    <label for="userEmail">E-mail</label>
+                    <input type="email" id="userEmail" class="email-display" disabled>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="form-group">
+                    <label for="productId">ID do Produto</label>
+                    <input type="text" id="productId" name="productId" placeholder="Digite o ID do produto" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="token">Token</label>
+                    <input type="text" id="token" name="token" placeholder="Digite o token" required>
+                </div>
+
+                <button type="submit" id="configBtn">
+                    Salvar Configurações
+                </button>
+
+                <button type="button" class="btn-logout" onclick="logout()">
+                    Sair da Conta
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Configuração dos webhooks
+        const WEBHOOKS = {
+            login: 'https://n8n-n8n.68tvlf.easypanel.host/webhook/6a04f643-60ba-4618-9815-6777a466a974',
+            config: 'https://n8n-n8n.68tvlf.easypanel.host/webhook/588b7b85-ea63-48a9-af01-732ed41e4bee'
+        };
+
+        // Utilitários de Cookie
+        const CookieManager = {
+            set(name, value, days) {
+                const expires = new Date();
+                expires.setTime(expires.getTime() + (days * 24 * 60 * 60 * 1000));
+                document.cookie = `${name}=${encodeURIComponent(JSON.stringify(value))};expires=${expires.toUTCString()};path=/;SameSite=Strict`;
+            },
+
+            get(name) {
+                const nameEQ = name + '=';
+                const cookies = document.cookie.split(';');
+                for (let cookie of cookies) {
+                    cookie = cookie.trim();
+                    if (cookie.indexOf(nameEQ) === 0) {
+                        try {
+                            return JSON.parse(decodeURIComponent(cookie.substring(nameEQ.length)));
+                        } catch {
+                            return null;
+                        }
+                    }
+                }
+                return null;
+            },
+
+            delete(name) {
+                document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+            }
+        };
+
+        // Gerenciador de UI
+        const UI = {
+            showMessage(elementId, message, isSuccess) {
+                const el = document.getElementById(elementId);
+                el.textContent = message;
+                el.className = `message ${isSuccess ? 'success' : 'error'}`;
+            },
+
+            clearMessage(elementId) {
+                const el = document.getElementById(elementId);
+                el.className = 'message';
+                el.textContent = '';
+            },
+
+            setLoading(buttonId, isLoading, originalText) {
+                const btn = document.getElementById(buttonId);
+                btn.disabled = isLoading;
+                btn.innerHTML = isLoading 
+                    ? `<span class="loading"></span>Aguarde...` 
+                    : originalText;
+            },
+
+            showScreen(screenId) {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('configScreen').classList.add('hidden');
+                document.getElementById(screenId).classList.remove('hidden');
+            }
+        };
+
+        // Função de Login
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            UI.clearMessage('loginMessage');
+            UI.setLoading('loginBtn', true, 'Entrar');
+
+            try {
+                const response = await fetch(WEBHOOKS.login, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                // Pega a resposta como texto primeiro
+                let responseText = await response.text();
+                console.log('Resposta bruta:', responseText);
+                
+                // Tenta limpar caracteres problemáticos e fazer parse
+                let data;
+                try {
+                    // Remove aspas extras no início/fim se houver
+                    responseText = responseText.trim();
+                    if (responseText.startsWith('"') && responseText.endsWith('"')) {
+                        responseText = responseText.slice(1, -1).replace(/\\"/g, '"');
+                    }
+                    
+                    // Tenta corrigir o template do n8n {{ $json.id }} pra um valor genérico
+                    responseText = responseText.replace(/\{\{\s*\$json\.id\s*\}\}/g, '0');
+                    responseText = responseText.replace(/\{\{[^}]+\}\}/g, '"unknown"');
+                    
+                    data = JSON.parse(responseText);
+                } catch (parseError) {
+                    console.log('Erro no parse, tentando detectar success:', parseError);
+                    // Se não conseguir fazer parse, verifica se contém "success": true
+                    if (responseText.includes('"success"') && responseText.includes('true')) {
+                        data = { success: true, userId: 0, message: 'Login realizado com sucesso' };
+                    } else {
+                        data = { success: false, message: 'Credenciais inválidas' };
+                    }
+                }
+
+                if (data.success === true || data.success === 'true') {
+                    // Salva sessão no cookie por 90 dias
+                    CookieManager.set('userSession', {
+                        email: email,
+                        loggedAt: new Date().toISOString()
+                    }, 90);
+
+                    UI.showMessage('loginMessage', data.message || 'Login realizado com sucesso!', true);
+                    
+                    setTimeout(() => {
+                        showConfigScreen(email);
+                    }, 1000);
+                } else {
+                    UI.showMessage('loginMessage', data.message || 'Credenciais inválidas', false);
+                }
+            } catch (error) {
+                console.error('Erro no login:', error);
+                UI.showMessage('loginMessage', 'Erro de conexão. Tente novamente.', false);
+            } finally {
+                UI.setLoading('loginBtn', false, 'Entrar');
+            }
+        }
+
+        // Função de Configuração
+        async function handleConfig(e) {
+            e.preventDefault();
+
+            const session = CookieManager.get('userSession');
+            if (!session) {
+                logout();
+                return;
+            }
+
+            const productId = document.getElementById('productId').value.trim();
+            const token = document.getElementById('token').value.trim();
+
+            UI.clearMessage('configMessage');
+            UI.setLoading('configBtn', true, 'Salvar Configurações');
+
+            try {
+                const response = await fetch(WEBHOOKS.config, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: session.email,
+                        productId: productId,
+                        token: token
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    UI.showMessage('configMessage', data.message || 'Dados atualizados com sucesso!', true);
+                    
+                    // Limpa os campos após sucesso
+                    document.getElementById('productId').value = '';
+                    document.getElementById('token').value = '';
+                } else {
+                    UI.showMessage('configMessage', data.message || 'Erro ao salvar dados', false);
+                }
+            } catch (error) {
+                console.error('Erro na configuração:', error);
+                UI.showMessage('configMessage', 'Erro de conexão. Tente novamente.', false);
+            } finally {
+                UI.setLoading('configBtn', false, 'Salvar Configurações');
+            }
+        }
+
+        // Mostrar tela de configuração
+        function showConfigScreen(email) {
+            document.getElementById('userEmail').value = email;
+            document.getElementById('userEmailDisplay').textContent = email;
+            UI.showScreen('configScreen');
+            UI.clearMessage('configMessage');
+        }
+
+        // Logout
+        function logout() {
+            CookieManager.delete('userSession');
+            document.getElementById('email').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('productId').value = '';
+            document.getElementById('token').value = '';
+            UI.showScreen('loginScreen');
+            UI.clearMessage('loginMessage');
+        }
+
+        // Verificar sessão existente ao carregar
+        function checkSession() {
+            const session = CookieManager.get('userSession');
+            if (session && session.email) {
+                showConfigScreen(session.email);
+            } else {
+                UI.showScreen('loginScreen');
+            }
+        }
+
+        // Event Listeners
+        document.getElementById('loginForm').addEventListener('submit', handleLogin);
+        document.getElementById('configForm').addEventListener('submit', handleConfig);
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', checkSession);
+    </script>
+</body>
+</html>
